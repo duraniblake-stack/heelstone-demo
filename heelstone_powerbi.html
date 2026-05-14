@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heelstone — Power BI Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ── Power BI uses Segoe UI exclusively ── */
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --pbi-bg: #F3F2F1;
+    --pbi-canvas: #FFFFFF;
+    --pbi-header: #1A1A2E;
+    --pbi-nav: #252538;
+    --pbi-accent: #0078D4;
+    --pbi-accent2: #217346;
+    --pbi-text: #252423;
+    --pbi-text-sec: #605E5C;
+    --pbi-text-dim: #A19F9D;
+    --pbi-border: #E1DFDD;
+    --pbi-border-dark: #C8C6C4;
+    --pbi-selected: #EFF6FC;
+    --pbi-hover: #F3F2F1;
+    --teal: #00897B;
+    --teal-light: #E0F2F1;
+    --amber: #F4A40A;
+    --amber-light: #FFF8E1;
+    --red: #D13438;
+    --red-light: #FDE7E9;
+    --green: #107C10;
+    --green-light: #DFF6DD;
+    --blue: #0078D4;
+    --blue-light: #EFF6FC;
+    --purple: #5C2D91;
+  }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, sans-serif;
+    background: var(--pbi-bg);
+    color: var(--pbi-text);
+    font-size: 12px;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── POWER BI TOP RIBBON ── */
+  .pbi-ribbon {
+    background: var(--pbi-header);
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 0;
+    flex-shrink: 0;
+  }
+
+  .pbi-logo {
+    display: flex; align-items: center; gap: 8px;
+    margin-right: 20px;
+  }
+
+  .pbi-logo-icon {
+    width: 22px; height: 22px;
+  }
+
+  .pbi-logo-text {
+    font-size: 13px; font-weight: 600;
+    color: #FFFFFF; letter-spacing: -0.01em;
+  }
+
+  .pbi-ribbon-tabs {
+    display: flex; align-items: stretch; height: 44px;
+  }
+
+  .pbi-rtab {
+    display: flex; align-items: center;
+    padding: 0 14px; font-size: 12px;
+    color: rgba(255,255,255,0.75);
+    cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .pbi-rtab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .pbi-rtab.active { color: #fff; border-bottom-color: #FFB900; }
+
+  .pbi-ribbon-right {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .pbi-share-btn {
+    background: var(--pbi-accent);
+    color: white; border: none;
+    padding: 5px 14px; border-radius: 2px;
+    font-size: 12px; font-family: inherit;
+    cursor: pointer; font-weight: 600;
+  }
+
+  .pbi-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, #00897B, #0078D4);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 11px; font-weight: 700;
+  }
+
+  /* ── SECOND TOOLBAR ── */
+  .pbi-toolbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--pbi-border);
+    height: 36px;
+    display: flex; align-items: center;
+    padding: 0 12px; gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .pbi-tool-group {
+    display: flex; align-items: center; gap: 1px;
+    padding: 0 8px; border-right: 1px solid var(--pbi-border);
+  }
+
+  .pbi-tool-group:last-child { border-right: none; }
+
+  .pbi-tool-btn {
+    display: flex; align-items: center; gap: 4px;
+    padding: 4px 8px; border-radius: 2px;
+    font-size: 11px; color: var(--pbi-text-sec);
+    cursor: pointer; transition: background 0.1s;
+    border: none; background: transparent; font-family: inherit;
+  }
+
+  .pbi-tool-btn:hover { background: var(--pbi-hover); }
+
+  .pbi-tool-icon { font-size: 13px; }
+
+  /* ── MAIN LAYOUT ── */
+  .pbi-body {
+    display: flex; flex: 1; overflow: hidden;
+  }
+
+  /* ── LEFT NAV ── */
+  .pbi-nav {
+    width: 48px; background: var(--pbi-nav);
+    display: flex; flex-direction: column;
+    align-items: center; padding: 8px 0; gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .pbi-nav-btn {
+    width: 36px; height: 36px; border-radius: 4px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2px; cursor: pointer; color: rgba(255,255,255,0.6);
+    transition: all 0.15s; font-size: 8px;
+  }
+
+  .pbi-nav-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+  .pbi-nav-btn.active { background: rgba(255,255,255,0.15); color: white; }
+  .pbi-nav-icon { font-size: 16px; }
+
+  /* ── PAGES PANEL ── */
+  .pbi-pages {
+    width: 180px; background: #FFFFFF;
+    border-right: 1px solid var(--pbi-border);
+    display: flex; flex-direction: column;
+    flex-shrink: 0; overflow-y: auto;
+  }
+
+  .pbi-pages-header {
+    padding: 10px 12px 6px;
+    font-size: 10px; font-weight: 600;
+    color: var(--pbi-text-dim);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--pbi-border);
+  }
+
+  .pbi-page-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.15s; font-size: 11px;
+    color: var(--pbi-text-sec);
+  }
+
+  .pbi-page-item:hover { background: var(--pbi-hover); }
+  .pbi-page-item.active {
+    background: var(--pbi-selected);
+    border-left-color: var(--pbi-accent);
+    color: var(--pbi-text); font-weight: 600;
+  }
+
+  .pbi-page-dot {
+    width: 28px; height: 18px; border-radius: 2px;
+    flex-shrink: 0; border: 1px solid var(--pbi-border);
+  }
+
+  /* ── CANVAS AREA ── */
+  .pbi-canvas-wrap {
+    flex: 1; overflow: auto;
+    background: var(--pbi-bg);
+    display: flex; align-items: flex-start;
+    justify-content: center; padding: 16px;
+  }
+
+  .pbi-canvas {
+    width: 1140px; min-width: 1140px;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  /* ── REPORT HEADER ── */
+  .report-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #00897B;
+  }
+
+  .report-title-block {}
+  .report-title {
+    font-size: 18px; font-weight: 700;
+    color: var(--pbi-text); letter-spacing: -0.02em;
+  }
+
+  .report-subtitle {
+    font-size: 11px; color: var(--pbi-text-sec);
+    margin-top: 2px;
+  }
+
+  .report-meta {
+    display: flex; align-items: center; gap: 16px;
+    font-size: 10px; color: var(--pbi-text-dim);
+  }
+
+  .report-refresh {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--pbi-hover); padding: 4px 10px;
+    border-radius: 2px; border: 1px solid var(--pbi-border);
+    cursor: pointer;
+  }
+
+  .report-slicer {
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .slicer-label {
+    font-size: 10px; color: var(--pbi-text-sec); font-weight: 600;
+  }
+
+  .slicer-val {
+    background: white; border: 1px solid var(--pbi-border-dark);
+    padding: 3px 24px 3px 8px; border-radius: 2px;
+    font-size: 11px; cursor: pointer; position: relative;
+    appearance: none;
+  }
+
+  /* ── KPI CARDS ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+
+  .kpi-card {
+    background: #FAFAFA;
+    border: 1px solid var(--pbi-border);
+    border-radius: 2px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .kpi-card.kc-teal::before { background: var(--teal); }
+  .kpi-card.kc-amber::before { background: var(--amber); }
+  .kpi-card.kc-red::before { background: var(--red); }
+  .kpi-card.kc-blue::before { background: var(--blue); }
+  .kpi-card.kc-green::before { background: var(--green); }
+
+  .kpi-label {
+    font-size: 10px; color: var(--pbi-text-sec);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 6px; font-weight: 600;
+  }
+
+  .kpi-value {
+    font-size: 24px; font-weight: 700;
+    color: var(--pbi-text); line-height: 1;
+    letter-spacing: -0.02em; margin-bottom: 4px;
+  }
+
+  .kpi-unit { font-size: 14px; font-weight: 400; color: var(--pbi-text-sec); }
+
+  .kpi-trend {
+    font-size: 10px; display: flex; align-items: center; gap: 3px;
+  }
+
+  .trend-up { color: var(--green); }
+  .trend-warn { color: var(--amber); }
+  .trend-down { color: var(--red); }
+  .trend-neutral { color: var(--pbi-text-dim); }
+
+  /* ── VISUAL CARDS ── */
+  .visual-row {
+    display: grid; gap: 10px;
+  }
+
+  .row-2-1 { grid-template-columns: 1.6fr 1fr; }
+  .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .row-2 { grid-template-columns: 1fr 1fr; }
+
+  .visual {
+    background: #FAFAFA;
+    border: 1px solid var(--pbi-border);
+    border-radius: 2px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .visual-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px 8px;
+    border-bottom: 1px solid var(--pbi-border);
+    background: white;
+  }
+
+  .visual-title {
+    font-size: 11px; font-weight: 700;
+    color: var(--pbi-text); letter-spacing: 0.01em;
+  }
+
+  .visual-subtitle {
+    font-size: 9px; color: var(--pbi-text-dim); margin-top: 1px;
+  }
+
+  .visual-actions {
+    display: flex; gap: 2px;
+  }
+
+  .visual-action-btn {
+    width: 22px; height: 22px; border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--pbi-text-dim);
+    font-size: 12px; transition: background 0.1s;
+    border: none; background: transparent;
+  }
+
+  .visual-action-btn:hover { background: var(--pbi-hover); color: var(--pbi-text); }
+
+  .visual-body { padding: 12px 14px; }
+
+  /* ── TABLE ── */
+  .pbi-table { width: 100%; border-collapse: collapse; }
+
+  .pbi-table th {
+    font-size: 10px; font-weight: 700;
+    color: var(--pbi-text-sec);
+    text-align: left; padding: 6px 8px;
+    background: #F8F8F8;
+    border-bottom: 2px solid var(--pbi-border-dark);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .pbi-table td {
+    padding: 8px 8px; font-size: 11px;
+    border-bottom: 1px solid var(--pbi-border);
+    vertical-align: middle;
+  }
+
+  .pbi-table tr:hover td { background: var(--pbi-selected); }
+  .pbi-table tr.selected td { background: var(--pbi-selected); }
+
+  .cell-bold { font-weight: 600; color: var(--pbi-text); }
+  .cell-sub { font-size: 9px; color: var(--pbi-text-dim); margin-top: 1px; }
+
+  /* stage badges */
+  .stage-badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 10px;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .s-operating { background: var(--green-light); color: var(--green); }
+  .s-construction { background: var(--amber-light); color: #7A5200; }
+  .s-development { background: var(--blue-light); color: var(--blue); }
+  .s-early { background: #F3F2F1; color: var(--pbi-text-dim); }
+
+  /* ── BAR CHART ── */
+  .bar-chart {
+    display: flex; align-items: flex-end;
+    gap: 12px; height: 110px;
+    padding-bottom: 20px; position: relative;
+  }
+
+  .bar-chart::after {
+    content: ''; position: absolute;
+    bottom: 20px; left: 0; right: 0;
+    height: 1px; background: var(--pbi-border);
+  }
+
+  .bar-group {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; height: 100%; justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .bar-val { font-size: 9px; color: var(--pbi-text-sec); font-weight: 600; }
+
+  .bar {
+    width: 100%; border-radius: 2px 2px 0 0;
+    transition: opacity 0.2s;
+    cursor: default;
+    min-height: 4px;
+  }
+
+  .bar:hover { opacity: 0.8; }
+
+  .bar-label {
+    position: absolute; bottom: 4px;
+    font-size: 9px; color: var(--pbi-text-dim);
+    text-align: center; width: 100%;
+    white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── DONUT ── */
+  .donut-wrap {
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  .donut-svg { flex-shrink: 0; }
+
+  .donut-legend { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+
+  .donut-leg-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 10px; cursor: pointer;
+  }
+
+  .donut-leg-dot {
+    width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0;
+  }
+
+  .donut-leg-label { color: var(--pbi-text-sec); flex: 1; }
+  .donut-leg-val { font-weight: 700; color: var(--pbi-text); }
+
+  /* ── PROGRESS BARS ── */
+  .prog-item { margin-bottom: 10px; }
+  .prog-item:last-child { margin-bottom: 0; }
+
+  .prog-meta {
+    display: flex; justify-content: space-between;
+    margin-bottom: 4px; align-items: baseline;
+  }
+
+  .prog-name { font-size: 11px; font-weight: 600; color: var(--pbi-text); }
+  .prog-pct { font-size: 11px; color: var(--pbi-text-sec); font-weight: 700; }
+
+  .prog-track {
+    height: 12px; background: #F3F2F1;
+    border-radius: 1px; overflow: hidden;
+    border: 1px solid var(--pbi-border);
+  }
+
+  .prog-fill { height: 100%; border-radius: 1px; }
+
+  .prog-detail {
+    font-size: 9px; color: var(--pbi-text-dim);
+    margin-top: 2px;
+  }
+
+  /* ── CLOSE TRACKER ── */
+  .close-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 0; border-bottom: 1px solid var(--pbi-border);
+    font-size: 11px;
+  }
+
+  .close-row:last-child { border-bottom: none; }
+
+  .close-indicator {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  .ci-done { background: var(--green); }
+  .ci-pending { background: var(--amber); }
+
+  .close-name { font-weight: 600; flex: 1; color: var(--pbi-text); }
+  .close-detail { font-size: 9px; color: var(--pbi-text-dim); }
+  .close-date { font-size: 10px; white-space: nowrap; font-weight: 600; }
+  .cd-green { color: var(--green); }
+  .cd-amber { color: var(--amber); }
+
+  /* ── DSCR CARDS ── */
+  .dscr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .dscr-card {
+    background: white; border: 1px solid var(--pbi-border);
+    border-radius: 2px; padding: 10px 12px;
+    position: relative;
+  }
+
+  .dscr-card.warn-card { border-color: var(--amber); background: var(--amber-light); }
+
+  .dscr-asset { font-size: 10px; color: var(--pbi-text-sec); font-weight: 600; margin-bottom: 4px; }
+  .dscr-val { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .dscr-green { color: var(--green); }
+  .dscr-amber { color: #7A5200; }
+  .dscr-cov { font-size: 9px; color: var(--pbi-text-dim); margin-top: 2px; }
+
+  /* ── YIELD BARS ── */
+  .yield-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .yield-item:last-child { margin-bottom: 0; }
+  .yield-name { font-size: 10px; font-weight: 600; color: var(--pbi-text); width: 96px; flex-shrink: 0; }
+  .yield-bars { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .yield-track { height: 8px; background: #F3F2F1; border-radius: 1px; border: 1px solid var(--pbi-border); overflow: hidden; }
+  .yield-actual { height: 100%; border-radius: 1px; }
+  .ya-teal { background: var(--teal); }
+  .ya-amber { background: var(--amber); }
+  .yield-p50 { height: 100%; background: #C8C6C4; border-radius: 1px; }
+  .yield-nums { font-size: 9px; display: flex; gap: 4px; white-space: nowrap; margin-top: 1px; }
+  .yn-actual { color: var(--teal); font-weight: 700; }
+  .yn-actual-warn { color: var(--amber); font-weight: 700; }
+  .yn-p50 { color: var(--pbi-text-dim); }
+
+  /* ── LEGEND ── */
+  .chart-legend {
+    display: flex; gap: 12px; margin-bottom: 8px;
+    font-size: 10px; color: var(--pbi-text-sec);
+  }
+
+  .leg-item { display: flex; align-items: center; gap: 4px; }
+  .leg-dot { width: 10px; height: 4px; border-radius: 2px; }
+
+  /* ── FILTER PANE ── */
+  .pbi-filters {
+    width: 220px; background: white;
+    border-left: 1px solid var(--pbi-border);
+    display: flex; flex-direction: column;
+    flex-shrink: 0; overflow-y: auto;
+  }
+
+  .filters-header {
+    padding: 10px 12px; font-size: 11px; font-weight: 700;
+    color: var(--pbi-text); border-bottom: 1px solid var(--pbi-border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .filter-section {
+    border-bottom: 1px solid var(--pbi-border); padding: 10px 12px;
+  }
+
+  .filter-title {
+    font-size: 10px; font-weight: 700; color: var(--pbi-text);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .filter-item {
+    display: flex; align-items: center; gap: 6px;
+    padding: 3px 0; cursor: pointer; font-size: 11px;
+    color: var(--pbi-text-sec);
+  }
+
+  .filter-item:hover { color: var(--pbi-text); }
+
+  .filter-cb {
+    width: 14px; height: 14px; border: 1px solid var(--pbi-border-dark);
+    border-radius: 1px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 9px;
+  }
+
+  .filter-cb.checked { background: var(--pbi-accent); border-color: var(--pbi-accent); color: white; }
+
+  .filter-count { margin-left: auto; font-size: 9px; color: var(--pbi-text-dim); }
+
+  /* ── STATUS BAR ── */
+  .pbi-statusbar {
+    background: var(--pbi-nav); height: 22px;
+    display: flex; align-items: center; padding: 0 12px;
+    gap: 16px; flex-shrink: 0;
+  }
+
+  .status-item {
+    font-size: 10px; color: rgba(255,255,255,0.6);
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  .status-item.active { color: rgba(255,255,255,0.9); }
+
+  /* ── ALERT BANNER ── */
+  .alert-banner {
+    background: var(--amber-light); border: 1px solid var(--amber);
+    border-radius: 2px; padding: 6px 12px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: #7A5200;
+  }
+
+  .alert-icon { font-size: 13px; flex-shrink: 0; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--pbi-bg); }
+  ::-webkit-scrollbar-thumb { background: var(--pbi-border-dark); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--pbi-text-dim); }
+</style>
+</head>
+<body>
+
+<!-- POWER BI RIBBON -->
+<div class="pbi-ribbon">
+  <div class="pbi-logo">
+    <svg class="pbi-logo-icon" viewBox="0 0 22 22" fill="none">
+      <rect x="2" y="10" width="4" height="10" rx="1" fill="#FFB900"/>
+      <rect x="9" y="6" width="4" height="14" rx="1" fill="#F3890B"/>
+      <rect x="16" y="2" width="4" height="18" rx="1" fill="#F0501E"/>
+    </svg>
+    <span class="pbi-logo-text">Power BI</span>
+  </div>
+  <div class="pbi-ribbon-tabs">
+    <div class="pbi-rtab active">File</div>
+    <div class="pbi-rtab">Home</div>
+    <div class="pbi-rtab">Insert</div>
+    <div class="pbi-rtab">Modeling</div>
+    <div class="pbi-rtab">View</div>
+    <div class="pbi-rtab">Optimize</div>
+    <div class="pbi-rtab">Help</div>
+  </div>
+  <div class="pbi-ribbon-right">
+    <span style="font-size:11px;color:rgba(255,255,255,0.7)">Heelstone Portfolio Report</span>
+    <button class="pbi-share-btn">Share</button>
+    <div class="pbi-avatar">CH</div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="pbi-toolbar">
+  <div class="pbi-tool-group">
+    <button class="pbi-tool-btn"><span class="pbi-tool-icon">↩</span> Undo</button>
+    <button class="pbi-tool-btn"><span class="pbi-tool-icon">↪</span> Redo</button>
+  </div>
+  <div class="pbi-tool-group">
+    <button class="pbi-tool-btn"><span class="pbi-tool-icon">📋</span> Get data</button>
+    <button class="pbi-tool-btn"><span class="pbi-tool-icon">🔄</span> Refresh</button>
+    <button class="pbi-tool-btn"><span class="pbi-tool-icon">✏️</span> Transform data</button>
+  </div>
+  <div class="pbi-tool-group">
+    <button class="pbi-tool-btn"><span class="pbi-tool-icon">📊</span> New visual</button>
+    <button class="pbi-tool-btn"><span class="pbi-tool-icon">📝</span> Text box</button>
+  </div>
+  <div class="pbi-tool-group">
+    <button class="pbi-tool-btn"><span class="pbi-tool-icon">🔍</span> Sensitivity</button>
+    <button class="pbi-tool-btn" style="color:var(--pbi-accent);font-weight:600"><span class="pbi-tool-icon">📤</span> Publish</button>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="pbi-body">
+
+  <!-- LEFT NAV -->
+  <div class="pbi-nav">
+    <div class="pbi-nav-btn active">
+      <span class="pbi-nav-icon">📊</span>
+      <span>Report</span>
+    </div>
+    <div class="pbi-nav-btn">
+      <span class="pbi-nav-icon">📋</span>
+      <span>Data</span>
+    </div>
+    <div class="pbi-nav-btn">
+      <span class="pbi-nav-icon">🔗</span>
+      <span>Model</span>
+    </div>
+  </div>
+
+  <!-- PAGES PANEL -->
+  <div class="pbi-pages">
+    <div class="pbi-pages-header">Report pages</div>
+    <div class="pbi-page-item active" onclick="switchPage('inv',this)">
+      <div class="pbi-page-dot" style="background:linear-gradient(135deg,#00897B,#004D40)"></div>
+      Investment Team
+    </div>
+    <div class="pbi-page-item" onclick="switchPage('eng',this)">
+      <div class="pbi-page-dot" style="background:linear-gradient(135deg,#0078D4,#004578)"></div>
+      Engineering
+    </div>
+    <div class="pbi-page-item" onclick="switchPage('asset',this)">
+      <div class="pbi-page-dot" style="background:linear-gradient(135deg,#107C10,#054B05)"></div>
+      Asset Management
+    </div>
+
+    <div style="margin-top:auto;padding:12px;border-top:1px solid var(--pbi-border)">
+      <div style="font-size:9px;color:var(--pbi-text-dim);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Data source</div>
+      <div style="font-size:10px;color:var(--pbi-text-sec);display:flex;align-items:center;gap:5px">
+        <span>🗄️</span> Azure SQL Database
+      </div>
+      <div style="font-size:9px;color:var(--pbi-text-dim);margin-top:3px">Direct Query · Refreshed 09:42 ET</div>
+    </div>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="pbi-canvas-wrap" id="canvas-wrap">
+
+    <!-- ══ PAGE: INVESTMENT TEAM ══ -->
+    <div class="pbi-canvas" id="page-inv">
+
+      <div class="report-header">
+        <div class="report-title-block">
+          <div class="report-title">Heelstone Portfolio — Investment Team</div>
+          <div class="report-subtitle">Azure SQL · Direct Query · May 2026 · 22 states · Qualitas Energy platform</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="report-slicer">
+            <span class="slicer-label">Stage</span>
+            <select class="slicer-val">
+              <option>All stages</option>
+              <option>Operating</option>
+              <option>Construction</option>
+              <option>Development</option>
+            </select>
+          </div>
+          <div class="report-slicer">
+            <span class="slicer-label">State</span>
+            <select class="slicer-val">
+              <option>All states</option>
+              <option>Georgia</option>
+              <option>Michigan</option>
+              <option>Texas</option>
+            </select>
+          </div>
+          <div class="report-refresh">
+            <span>🔄</span>
+            <span style="font-size:10px;color:var(--pbi-text-sec)">Refresh</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-banner">
+        <span class="alert-icon">⚠</span>
+        <span><strong>3 projects</strong> have COD dates at risk — Murch Solar, TX VIP Asset, Western Wind (WY). Review recommended.</span>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-row">
+        <div class="kpi-card kc-teal">
+          <div class="kpi-label">Total Pipeline</div>
+          <div class="kpi-value">5.2<span class="kpi-unit"> GW</span></div>
+          <div class="kpi-trend trend-up">▲ +206 MW this quarter</div>
+        </div>
+        <div class="kpi-card kc-green">
+          <div class="kpi-label">Operational</div>
+          <div class="kpi-value">1.2<span class="kpi-unit"> GW</span></div>
+          <div class="kpi-trend trend-neutral">82 projects · 22 states</div>
+        </div>
+        <div class="kpi-card kc-amber">
+          <div class="kpi-label">Under Construction</div>
+          <div class="kpi-value">381<span class="kpi-unit"> MW</span></div>
+          <div class="kpi-trend trend-warn">⚠ 3 COD dates at risk</div>
+        </div>
+        <div class="kpi-card kc-blue">
+          <div class="kpi-label">Avg Portfolio DSCR</div>
+          <div class="kpi-value">1.42<span class="kpi-unit">x</span></div>
+          <div class="kpi-trend trend-neutral">Covenant minimum 1.20x</div>
+        </div>
+        <div class="kpi-card kc-teal">
+          <div class="kpi-label">Corp. Credit Facility</div>
+          <div class="kpi-value">$200<span class="kpi-unit">M</span></div>
+          <div class="kpi-trend trend-up">Deutsche Bank · Jan 2026</div>
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="visual-row row-2-1">
+
+        <!-- Project table -->
+        <div class="visual">
+          <div class="visual-header">
+            <div>
+              <div class="visual-title">Active Project Pipeline</div>
+              <div class="visual-subtitle">Sorted by capacity · Click to cross-filter</div>
+            </div>
+            <div class="visual-actions">
+              <button class="visual-action-btn" title="Focus mode">⛶</button>
+              <button class="visual-action-btn" title="More options">⋯</button>
+            </div>
+          </div>
+          <div class="visual-body" style="padding:0">
+            <table class="pbi-table">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Stage</th>
+                  <th style="text-align:right">Capacity</th>
+                  <th>Lender</th>
+                  <th style="text-align:right">COD Target</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="selected">
+                  <td><div class="cell-bold">Alligator Creek Solar</div><div class="cell-sub">Wheeler Co., Georgia</div></td>
+                  <td><span class="stage-badge s-construction">Construction</span></td>
+                  <td style="text-align:right;font-weight:700">104 MW</td>
+                  <td style="font-size:10px;color:var(--pbi-text-sec)">Zions Bancorp</td>
+                  <td style="text-align:right;color:var(--green);font-weight:700">Q4 2026</td>
+                </tr>
+                <tr>
+                  <td><div class="cell-bold">Murch Solar</div><div class="cell-sub">Van Buren Co., Michigan</div></td>
+                  <td><span class="stage-badge s-construction">Construction</span></td>
+                  <td style="text-align:right;font-weight:700">102 MW</td>
+                  <td style="font-size:10px;color:var(--pbi-text-sec)">ING Capital + NordLB</td>
+                  <td style="text-align:right;color:var(--amber);font-weight:700">Q4 2026 ⚠</td>
+                </tr>
+                <tr>
+                  <td><div class="cell-bold">TX VIP Asset</div><div class="cell-sub">West Texas (VIP acquisition)</div></td>
+                  <td><span class="stage-badge s-development">Development</span></td>
+                  <td style="text-align:right;font-weight:700">190 MW</td>
+                  <td style="font-size:10px;color:var(--pbi-text-sec)">TBD</td>
+                  <td style="text-align:right;color:var(--pbi-text-sec)">2027–2028</td>
+                </tr>
+                <tr>
+                  <td><div class="cell-bold">Western Wind Portfolio</div><div class="cell-sub">Wyoming / Colorado</div></td>
+                  <td><span class="stage-badge s-early">Early-stage</span></td>
+                  <td style="text-align:right;font-weight:700">~800 MW</td>
+                  <td style="font-size:10px;color:var(--pbi-text-sec)">TBD</td>
+                  <td style="text-align:right;color:var(--pbi-text-sec)">TBD</td>
+                </tr>
+                <tr>
+                  <td><div class="cell-bold">Georgia Portfolio</div><div class="cell-sub">Ware, Wheeler, Oconee Co.</div></td>
+                  <td><span class="stage-badge s-operating">Operating</span></td>
+                  <td style="text-align:right;font-weight:700">320 MW</td>
+                  <td style="font-size:10px;color:var(--pbi-text-sec)">JPMorgan / Fifth Third</td>
+                  <td style="text-align:right;color:var(--green);font-weight:700">COD ✓</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pipeline bar chart -->
+        <div class="visual">
+          <div class="visual-header">
+            <div>
+              <div class="visual-title">Pipeline by Stage</div>
+              <div class="visual-subtitle">Gigawatts · Total 5.2 GW</div>
+            </div>
+            <div class="visual-actions">
+              <button class="visual-action-btn">⛶</button>
+              <button class="visual-action-btn">⋯</button>
+            </div>
+          </div>
+          <div class="visual-body">
+            <div style="display:flex;gap:12px;margin-bottom:8px;font-size:9px;color:var(--pbi-text-sec)">
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:4px;background:#00897B;border-radius:2px;display:inline-block"></span>Operating</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:4px;background:#F4A40A;border-radius:2px;display:inline-block"></span>Construction</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:4px;background:#0078D4;border-radius:2px;display:inline-block"></span>Development</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:4px;background:#C8C6C4;border-radius:2px;display:inline-block"></span>Early-stage</span>
+            </div>
+            <div class="bar-chart" style="position:relative">
+              <div class="bar-group">
+                <div class="bar-val">1.20</div>
+                <div class="bar" style="height:78px;background:#00897B"></div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-val">0.38</div>
+                <div class="bar" style="height:24px;background:#F4A40A"></div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-val">0.65</div>
+                <div class="bar" style="height:42px;background:#0078D4"></div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-val">2.97</div>
+                <div class="bar" style="height:90px;background:#C8C6C4"></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:0;margin-top:2px">
+              <div style="flex:1;text-align:center;font-size:9px;color:var(--pbi-text-dim)">Operating</div>
+              <div style="flex:1;text-align:center;font-size:9px;color:var(--pbi-text-dim)">Constrn</div>
+              <div style="flex:1;text-align:center;font-size:9px;color:var(--pbi-text-dim)">Developmt</div>
+              <div style="flex:1;text-align:center;font-size:9px;color:var(--pbi-text-dim)">Early</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3 -->
+      <div class="visual-row row-3">
+
+        <!-- Financial close tracker -->
+        <div class="visual">
+          <div class="visual-header">
+            <div>
+              <div class="visual-title">Financial Close Tracker</div>
+              <div class="visual-subtitle">All active debt and equity tranches</div>
+            </div>
+            <div class="visual-actions"><button class="visual-action-btn">⋯</button></div>
+          </div>
+          <div class="visual-body">
+            <div class="close-row">
+              <div class="close-indicator ci-done"></div>
+              <div style="flex:1"><div class="close-name">Alligator Creek — Debt</div><div class="close-detail">Zions Bancorp · Construction-to-term loan</div></div>
+              <div class="close-date cd-green">Dec 2025 ✓</div>
+            </div>
+            <div class="close-row">
+              <div class="close-indicator ci-done"></div>
+              <div style="flex:1"><div class="close-name">Alligator Creek — Tax Equity</div><div class="close-detail">Stonehenge Capital · PTC syndication</div></div>
+              <div class="close-date cd-green">Dec 2025 ✓</div>
+            </div>
+            <div class="close-row">
+              <div class="close-indicator ci-done"></div>
+              <div style="flex:1"><div class="close-name">Murch Solar — Debt</div><div class="close-detail">ING Capital + NordLB · Bridge + C-to-T</div></div>
+              <div class="close-date cd-green">Mar 2026 ✓</div>
+            </div>
+            <div class="close-row">
+              <div class="close-indicator ci-done"></div>
+              <div style="flex:1"><div class="close-name">Corp. Credit Facility</div><div class="close-detail">Deutsche Bank · $200M senior secured</div></div>
+              <div class="close-date cd-green">Jan 2026 ✓</div>
+            </div>
+            <div class="close-row">
+              <div class="close-indicator ci-pending"></div>
+              <div style="flex:1"><div class="close-name">TX VIP Asset — Financing</div><div class="close-detail">190 MWp · Lender TBD</div></div>
+              <div class="close-date cd-amber">Target 2027</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Yield vs P50 -->
+        <div class="visual">
+          <div class="visual-header">
+            <div>
+              <div class="visual-title">Energy Yield vs P50</div>
+              <div class="visual-subtitle">Georgia operating portfolio · May 2026 MTD</div>
+            </div>
+            <div class="visual-actions"><button class="visual-action-btn">⋯</button></div>
+          </div>
+          <div class="visual-body">
+            <div class="chart-legend">
+              <div class="leg-item"><div class="leg-dot" style="background:#00897B"></div>Actual</div>
+              <div class="leg-item"><div class="leg-dot" style="background:#C8C6C4"></div>P50 Target</div>
+            </div>
+            <div class="yield-item">
+              <div class="yield-name">Bird Dog Solar</div>
+              <div class="yield-bars">
+                <div class="yield-track"><div class="yield-actual ya-teal" style="width:92%"></div></div>
+                <div class="yield-track"><div class="yield-p50" style="width:100%"></div></div>
+              </div>
+              <div class="yield-nums"><span class="yn-actual">487 MWh</span><span class="yn-p50">/ 529</span></div>
+            </div>
+            <div class="yield-item">
+              <div class="yield-name">Blackwater Solar</div>
+              <div class="yield-bars">
+                <div class="yield-track"><div class="yield-actual ya-teal" style="width:98%"></div></div>
+                <div class="yield-track"><div class="yield-p50" style="width:100%"></div></div>
+              </div>
+              <div class="yield-nums"><span class="yn-actual">612 MWh</span><span class="yn-p50">/ 625</span></div>
+            </div>
+            <div class="yield-item">
+              <div class="yield-name">Hobnail Solar</div>
+              <div class="yield-bars">
+                <div class="yield-track"><div class="yield-actual ya-teal" style="width:100%"></div></div>
+                <div class="yield-track"><div class="yield-p50" style="width:95%"></div></div>
+              </div>
+              <div class="yield-nums"><span class="yn-actual" style="color:var(--green)">543 MWh ↑</span><span class="yn-p50">/ 517</span></div>
+            </div>
+            <div class="yield-item">
+              <div class="yield-name">Wolfskin Solar</div>
+              <div class="yield-bars">
+                <div class="yield-track"><div class="yield-actual ya-amber" style="width:88%"></div></div>
+                <div class="yield-track"><div class="yield-p50" style="width:100%"></div></div>
+              </div>
+              <div class="yield-nums"><span class="yn-actual-warn">401 MWh ⚠</span><span class="yn-p50">/ 455</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DSCR -->
+        <div class="visual">
+          <div class="visual-header">
+            <div>
+              <div class="visual-title">DSCR Monitor</div>
+              <div class="visual-subtitle">Trailing twelve months · Covenant minimum 1.20x</div>
+            </div>
+            <div class="visual-actions"><button class="visual-action-btn">⋯</button></div>
+          </div>
+          <div class="visual-body">
+            <div class="dscr-grid">
+              <div class="dscr-card">
+                <div class="dscr-asset">Bird Dog Solar</div>
+                <div class="dscr-val dscr-green">1.58x</div>
+                <div class="dscr-cov">Min covenant: 1.20x</div>
+              </div>
+              <div class="dscr-card">
+                <div class="dscr-asset">Blackwater Solar</div>
+                <div class="dscr-val dscr-green">1.44x</div>
+                <div class="dscr-cov">Min covenant: 1.20x</div>
+              </div>
+              <div class="dscr-card">
+                <div class="dscr-asset">Hobnail Solar</div>
+                <div class="dscr-val dscr-green">1.61x</div>
+                <div class="dscr-cov">Min covenant: 1.20x</div>
+              </div>
+              <div class="dscr-card warn-card">
+                <div class="dscr-asset">Wolfskin Solar</div>
+                <div class="dscr-val dscr-amber">1.29x</div>
+                <div class="dscr-cov">Min covenant: 1.20x ⚠</div>
+              </div>
+            </div>
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--pbi-border);display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:10px;color:var(--pbi-text-sec)">Portfolio weighted average</span>
+              <span style="font-size:18px;font-weight:700;color:var(--green)">1.42x</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ PAGE: ENGINEERING ══ -->
+    <div class="pbi-canvas" id="page-eng" style="display:none">
+      <div class="report-header">
+        <div class="report-title-block">
+          <div class="report-title">Heelstone Portfolio — Engineering</div>
+          <div class="report-subtitle">Development · Interconnection · Construction · Permitting · May 2026</div>
+        </div>
+      </div>
+      <div class="alert-banner" style="background:var(--red-light);border-color:var(--red);color:#7A0000">
+        <span class="alert-icon">🔴</span>
+        <span><strong>Murch Solar RFI #007</strong> — 31 days open, no response from ING Capital. Escalation required before next draw request.</span>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-card kc-blue"><div class="kpi-label">In Interconnection</div><div class="kpi-value">7</div><div class="kpi-trend trend-neutral">4 in study · 3 in IA</div></div>
+        <div class="kpi-card kc-amber"><div class="kpi-label">Outstanding RFIs</div><div class="kpi-value">12</div><div class="kpi-trend trend-warn">3 overdue >21 days</div></div>
+        <div class="kpi-card kc-green"><div class="kpi-label">Permits Secured YTD</div><div class="kpi-value">34</div><div class="kpi-trend trend-up">▲ +8 this quarter</div></div>
+        <div class="kpi-card kc-red"><div class="kpi-label">COD Dates At Risk</div><div class="kpi-value">3</div><div class="kpi-trend trend-down">Murch · TX VIP · WY Wind</div></div>
+        <div class="kpi-card"><div class="kpi-label">Development Pipeline</div><div class="kpi-value">3.6<span class="kpi-unit"> GW</span></div><div class="kpi-trend trend-neutral">22 active projects</div></div>
+      </div>
+      <div class="visual-row row-2">
+        <div class="visual">
+          <div class="visual-header"><div><div class="visual-title">Interconnection Queue</div><div class="visual-subtitle">All active projects by utility</div></div><button class="visual-action-btn">⋯</button></div>
+          <div class="visual-body" style="padding:0">
+            <table class="pbi-table">
+              <thead><tr><th>Project</th><th>Utility</th><th style="text-align:center">Queue #</th><th>MW</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><div class="cell-bold">Alligator Creek Solar</div><div class="cell-sub">Wheeler Co., GA</div></td><td style="font-size:10px">Georgia Power</td><td style="text-align:center;font-weight:700;color:var(--green)">#3</td><td style="font-weight:700">104 MW</td><td><span class="stage-badge s-operating">IA Executed</span></td></tr>
+                <tr><td><div class="cell-bold">Murch Solar</div><div class="cell-sub">Van Buren Co., MI</div></td><td style="font-size:10px">Consumers Energy</td><td style="text-align:center;font-weight:700;color:var(--green)">#7</td><td style="font-weight:700">102 MW</td><td><span class="stage-badge s-development">IA In Progress</span></td></tr>
+                <tr><td><div class="cell-bold">TX VIP Asset</div><div class="cell-sub">West Texas</div></td><td style="font-size:10px">ERCOT</td><td style="text-align:center;font-weight:700;color:var(--amber)">#24</td><td style="font-weight:700">190 MW</td><td><span class="stage-badge s-construction">Phase II Study</span></td></tr>
+                <tr><td><div class="cell-bold">Western Wind — WY</div><div class="cell-sub">Wyoming</div></td><td style="font-size:10px">PacifiCorp</td><td style="text-align:center;font-weight:700;color:var(--red)">#41</td><td style="font-weight:700">~320 MW</td><td><span class="stage-badge s-early" style="background:var(--red-light);color:var(--red)">Study Delayed</span></td></tr>
+                <tr><td><div class="cell-bold">Western Wind — CO</div><div class="cell-sub">Colorado</div></td><td style="font-size:10px">Xcel Energy</td><td style="text-align:center;font-weight:700;color:var(--blue)">#18</td><td style="font-weight:700">~240 MW</td><td><span class="stage-badge s-development">Phase I Study</span></td></tr>
+                <tr><td><div class="cell-bold">Ware Co. New</div><div class="cell-sub">Georgia</div></td><td style="font-size:10px">Georgia Power</td><td style="text-align:center;font-weight:700;color:var(--blue)">#12</td><td style="font-weight:700">80 MW</td><td><span class="stage-badge s-construction">App. Filed</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="visual-header"><div><div class="visual-title">Outstanding RFIs</div><div class="visual-subtitle">Sorted by age · 3 overdue</div></div><button class="visual-action-btn">⋯</button></div>
+          <div class="visual-body" style="padding:0">
+            <table class="pbi-table">
+              <thead><tr><th>RFI</th><th>Description</th><th>Directed to</th><th style="text-align:right">Age</th></tr></thead>
+              <tbody>
+                <tr><td style="font-weight:700;color:var(--red)">#007</td><td><div class="cell-bold">Murch — Draw #2 docs incomplete</div><div class="cell-sub">ING Capital · Greensol Renewables</div></td><td style="font-size:10px">ING Capital</td><td style="text-align:right"><span style="background:var(--red-light);color:var(--red);padding:2px 6px;border-radius:10px;font-size:9px;font-weight:700">31 days</span></td></tr>
+                <tr><td style="font-weight:700;color:var(--amber)">#014</td><td><div class="cell-bold">TX VIP — ERCOT study clarification</div><div class="cell-sub">ERCOT TSP · TX VIP Asset</div></td><td style="font-size:10px">ERCOT</td><td style="text-align:right"><span style="background:var(--amber-light);color:#7A5200;padding:2px 6px;border-radius:10px;font-size:9px;font-weight:700">22 days</span></td></tr>
+                <tr><td style="font-weight:700;color:var(--amber)">#011</td><td><div class="cell-bold">Alligator Creek — Soil compaction</div><div class="cell-sub">Pure Power Contractors · Terracon</div></td><td style="font-size:10px">Pure Power</td><td style="text-align:right"><span style="background:var(--amber-light);color:#7A5200;padding:2px 6px;border-radius:10px;font-size:9px;font-weight:700">18 days</span></td></tr>
+                <tr><td style="font-weight:700">#016</td><td><div class="cell-bold">Alligator Creek — Module schedule</div><div class="cell-sub">Equipment supplier · Low COD impact</div></td><td style="font-size:10px">Supplier</td><td style="text-align:right"><span style="background:var(--green-light);color:var(--green);padding:2px 6px;border-radius:10px;font-size:9px;font-weight:700">6 days</span></td></tr>
+                <tr><td style="font-weight:700">#017</td><td><div class="cell-bold">Murch — Single-line diagram revision</div><div class="cell-sub">Greensol Renewables · Post change order</div></td><td style="font-size:10px">Greensol</td><td style="text-align:right"><span style="background:var(--green-light);color:var(--green);padding:2px 6px;border-radius:10px;font-size:9px;font-weight:700">3 days</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="visual-row row-2">
+        <div class="visual">
+          <div class="visual-header"><div><div class="visual-title">Construction Completion</div><div class="visual-subtitle">Active builds · % complete</div></div><button class="visual-action-btn">⋯</button></div>
+          <div class="visual-body">
+            <div class="prog-item">
+              <div class="prog-meta"><span class="prog-name">Alligator Creek Solar — 104 MW</span><span class="prog-pct" style="color:var(--green)">18%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:18%;background:var(--teal)"></div></div>
+              <div class="prog-detail">EPC: Pure Power Contractors · Lender: Zions Bancorp · COD: Q4 2026 — On track</div>
+            </div>
+            <div class="prog-item">
+              <div class="prog-meta"><span class="prog-name">Murch Solar — 102 MW</span><span class="prog-pct" style="color:var(--amber)">9% ⚠</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:9%;background:var(--amber)"></div></div>
+              <div class="prog-detail">EPC: Greensol Renewables · Lender: ING Capital + NordLB · COD: Q4 2026 — Watch</div>
+            </div>
+            <div class="prog-item">
+              <div class="prog-meta"><span class="prog-name">Georgia Portfolio — 320 MW</span><span class="prog-pct" style="color:var(--green)">100%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:100%;background:var(--green)"></div></div>
+              <div class="prog-detail">Operational · Tax equity: Advantage Capital · PPA active</div>
+            </div>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="visual-header"><div><div class="visual-title">Permitting Status</div><div class="visual-subtitle">Active projects · Key approvals</div></div><button class="visual-action-btn">⋯</button></div>
+          <div class="visual-body" style="padding:0">
+            <table class="pbi-table">
+              <thead><tr><th>Project</th><th style="text-align:center">Land</th><th style="text-align:center">Environmental</th><th style="text-align:center">Building</th></tr></thead>
+              <tbody>
+                <tr><td><div class="cell-bold">Alligator Creek</div><div class="cell-sub">Wheeler Co., GA</div></td><td style="text-align:center;color:var(--green);font-weight:700">✓</td><td style="text-align:center;color:var(--green);font-weight:700">✓</td><td style="text-align:center;color:var(--green);font-weight:700">✓</td></tr>
+                <tr><td><div class="cell-bold">Murch Solar</div><div class="cell-sub">Van Buren Co., MI</div></td><td style="text-align:center;color:var(--green);font-weight:700">✓</td><td style="text-align:center;color:var(--green);font-weight:700">✓</td><td style="text-align:center;color:var(--amber);font-weight:700">Pending</td></tr>
+                <tr><td><div class="cell-bold">TX VIP Asset</div><div class="cell-sub">West Texas</div></td><td style="text-align:center;color:var(--green);font-weight:700">✓</td><td style="text-align:center;color:var(--blue);font-weight:700">In review</td><td style="text-align:center;color:var(--pbi-text-dim)">Not filed</td></tr>
+                <tr><td><div class="cell-bold">Western Wind — WY</div><div class="cell-sub">Wyoming</div></td><td style="text-align:center;color:var(--blue);font-weight:700">In progress</td><td style="text-align:center;color:var(--pbi-text-dim)">Not started</td><td style="text-align:center;color:var(--pbi-text-dim)">Not filed</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: ASSET MANAGEMENT ══ -->
+    <div class="pbi-canvas" id="page-asset" style="display:none">
+      <div class="report-header">
+        <div class="report-title-block">
+          <div class="report-title">Heelstone Portfolio — Asset Management</div>
+          <div class="report-subtitle">Georgia Portfolio · 320 MWdc · 4 operating assets · SCADA feed · 15-min refresh · May 2026</div>
+        </div>
+      </div>
+      <div class="alert-banner">
+        <span class="alert-icon">⚡</span>
+        <span><strong>Wolfskin Solar — String 14B ground fault</strong> detected 07:23 ET. Estimated loss: 12 MWh/day. O&M ETA on-site: 13:30 ET. Ticket #WLF-0514-001.</span>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-card kc-green"><div class="kpi-label">Fleet Uptime Today</div><div class="kpi-value">99.1<span class="kpi-unit">%</span></div><div class="kpi-trend trend-up">3 of 4 assets at 100%</div></div>
+        <div class="kpi-card kc-teal"><div class="kpi-label">Generation Today</div><div class="kpi-value">1,843<span class="kpi-unit"> MWh</span></div><div class="kpi-trend trend-neutral">94.1% of P50 target</div></div>
+        <div class="kpi-card kc-amber"><div class="kpi-label">Active Faults</div><div class="kpi-value">3</div><div class="kpi-trend trend-warn">1 critical · 2 minor</div></div>
+        <div class="kpi-card kc-blue"><div class="kpi-label">MTD Generation</div><div class="kpi-value">26.5<span class="kpi-unit"> GWh</span></div><div class="kpi-trend trend-neutral">P50 target: 27.6 GWh</div></div>
+        <div class="kpi-card kc-green"><div class="kpi-label">MTD Revenue</div><div class="kpi-value">$1.14<span class="kpi-unit">M</span></div><div class="kpi-trend trend-up">Avg $43.01/MWh</div></div>
+      </div>
+      <div class="visual-row row-2">
+        <div class="visual">
+          <div class="visual-header"><div><div class="visual-title">Asset Performance — May 2026 MTD</div><div class="visual-subtitle">Actual vs P50 · All operating assets</div></div><button class="visual-action-btn">⋯</button></div>
+          <div class="visual-body" style="padding:0">
+            <table class="pbi-table">
+              <thead><tr><th>Asset</th><th style="text-align:right">Actual (MWh)</th><th style="text-align:right">P50 (MWh)</th><th style="text-align:right">CF%</th><th style="text-align:right">Uptime</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><div class="cell-bold">Bird Dog Solar</div><div class="cell-sub">Wheeler Co. · 80 MWdc</div></td><td style="text-align:right;color:var(--green);font-weight:700">7,231</td><td style="text-align:right;color:var(--pbi-text-sec)">7,840</td><td style="text-align:right;font-weight:700">22.1%</td><td style="text-align:right;color:var(--green);font-weight:700">100%</td><td><span class="stage-badge s-operating">Normal</span></td></tr>
+                <tr><td><div class="cell-bold">Blackwater Solar</div><div class="cell-sub">Wheeler Co. · 90 MWdc</div></td><td style="text-align:right;color:var(--green);font-weight:700">9,087</td><td style="text-align:right;color:var(--pbi-text-sec)">9,270</td><td style="text-align:right;font-weight:700">23.6%</td><td style="text-align:right;color:var(--green);font-weight:700">100%</td><td><span class="stage-badge s-operating">Normal</span></td></tr>
+                <tr><td><div class="cell-bold">Hobnail Solar</div><div class="cell-sub">Oconee Co. · 80 MWdc</div></td><td style="text-align:right;color:var(--green);font-weight:700">8,041</td><td style="text-align:right;color:var(--pbi-text-sec)">7,660</td><td style="text-align:right;font-weight:700">24.8%</td><td style="text-align:right;color:var(--green);font-weight:700">100%</td><td><span class="stage-badge s-operating" style="background:var(--green-light);color:var(--green)">Above P50 ↑</span></td></tr>
+                <tr><td><div class="cell-bold">Wolfskin Solar</div><div class="cell-sub">Ware Co. · 70 MWdc</div></td><td style="text-align:right;color:var(--amber);font-weight:700">5,953</td><td style="text-align:right;color:var(--pbi-text-sec)">6,740</td><td style="text-align:right;color:var(--amber);font-weight:700">19.9%</td><td style="text-align:right;color:var(--amber);font-weight:700">96.1%</td><td><span class="stage-badge s-construction" style="background:var(--amber-light)">⚠ Fault</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="visual-header"><div><div class="visual-title">PPA Compliance — May 2026</div><div class="visual-subtitle">% of contracted volume delivered · All hyperscale CPPAs</div></div><button class="visual-action-btn">⋯</button></div>
+          <div class="visual-body">
+            <div class="prog-item">
+              <div class="prog-meta"><span class="prog-name">Bird Dog Solar · $42.50/MWh</span><span class="prog-pct" style="color:var(--green)">92.3%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:92%;background:var(--teal)"></div></div>
+              <div class="prog-detail">487 MWh delivered of 529 MWh contracted · Counterparty: Hyperscale DC operator</div>
+            </div>
+            <div class="prog-item">
+              <div class="prog-meta"><span class="prog-name">Blackwater Solar · $44.00/MWh</span><span class="prog-pct" style="color:var(--green)">98.0%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:98%;background:var(--teal)"></div></div>
+              <div class="prog-detail">612 MWh delivered of 625 MWh contracted · Counterparty: Hyperscale DC operator</div>
+            </div>
+            <div class="prog-item">
+              <div class="prog-meta"><span class="prog-name">Hobnail Solar · $41.75/MWh</span><span class="prog-pct" style="color:var(--green)">105%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:100%;background:var(--green)"></div></div>
+              <div class="prog-detail">543 MWh vs 517 MWh target · Above P50 ↑ · Counterparty: Hyperscale DC operator</div>
+            </div>
+            <div class="prog-item">
+              <div class="prog-meta"><span class="prog-name">Wolfskin Solar · $43.25/MWh</span><span class="prog-pct" style="color:var(--amber)">88.3% ⚠</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:88%;background:var(--amber)"></div></div>
+              <div class="prog-detail">401 MWh vs 455 MWh target · Curtailment risk — String 14B fault active</div>
+            </div>
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--pbi-border);display:flex;justify-content:space-between">
+              <div><div style="font-size:9px;color:var(--pbi-text-sec);margin-bottom:2px">MTD portfolio revenue</div><div style="font-size:18px;font-weight:700;color:var(--green)">$1.14M</div></div>
+              <div style="text-align:right"><div style="font-size:9px;color:var(--pbi-text-sec);margin-bottom:2px">Fleet avg settlement rate</div><div style="font-size:18px;font-weight:700;color:var(--pbi-text)">$43.01/MWh</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end canvas-wrap -->
+
+  <!-- FILTER PANE -->
+  <div class="pbi-filters">
+    <div class="filters-header">
+      Filters
+      <span style="font-size:10px;color:var(--pbi-text-dim);font-weight:400;cursor:pointer">Clear all</span>
+    </div>
+    <div class="filter-section">
+      <div class="filter-title">Stage <span style="font-size:9px;color:var(--pbi-text-dim);font-weight:400">▾</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>Operating<span class="filter-count">82</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>Construction<span class="filter-count">2</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>Development<span class="filter-count">8</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>Early-stage<span class="filter-count">12</span></div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-title">State <span style="font-size:9px;color:var(--pbi-text-dim);font-weight:400">▾</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>Georgia<span class="filter-count">6</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>Michigan<span class="filter-count">1</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>Texas<span class="filter-count">1</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>Wyoming<span class="filter-count">2</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>Colorado<span class="filter-count">2</span></div>
+      <div class="filter-item"><div class="filter-cb">  </div>North Carolina<span class="filter-count">14</span></div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-title">Technology <span style="font-size:9px;color:var(--pbi-text-dim);font-weight:400">▾</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>Solar PV<span class="filter-count">76</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>Wind<span class="filter-count">6</span></div>
+      <div class="filter-item"><div class="filter-cb">  </div>BESS<span class="filter-count">4</span></div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-title">COD Year <span style="font-size:9px;color:var(--pbi-text-dim);font-weight:400">▾</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>2026<span class="filter-count">2</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>2027<span class="filter-count">4</span></div>
+      <div class="filter-item"><div class="filter-cb checked">✓</div>2028<span class="filter-count">6</span></div>
+    </div>
+  </div>
+
+</div><!-- end pbi-body -->
+
+<!-- STATUS BAR -->
+<div class="pbi-statusbar">
+  <div class="status-item active">● Connected · Azure SQL · Direct Query</div>
+  <div class="status-item">Refreshed: 14 May 2026 09:42 ET</div>
+  <div class="status-item">104 rows · 4 tables</div>
+  <div style="margin-left:auto;display:flex;gap:12px">
+    <div class="status-item" id="page-counter">Page 1 of 3</div>
+    <div class="status-item">100%</div>
+  </div>
+</div>
+
+<script>
+  const pageMap = { inv: 1, eng: 2, asset: 3 };
+
+  function switchPage(id, el) {
+    document.querySelectorAll('.pbi-canvas').forEach(c => c.style.display = 'none');
+    document.querySelectorAll('.pbi-page-item').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).style.display = 'flex';
+    document.getElementById('page-' + id).style.flexDirection = 'column';
+    document.getElementById('page-' + id).style.gap = '14px';
+    el.classList.add('active');
+    document.getElementById('page-counter').textContent = 'Page ' + pageMap[id] + ' of 3';
+  }
+</script>
+
+</body>
+</html>
